@@ -12,4 +12,4 @@ To create a Windows weekly task, run:
 
 The default is Sunday at 09:00. For a public site, a scheduled hosting or CI job is more reliable than a home computer. Review changes before publication when an official spreadsheet changes its structure or definitions.
 
-For feedback and £1 support, add a form endpoint or email address and a payment-provider link in `site-config.js`. Never place secret keys in this static website. Publish a privacy notice before collecting names or email addresses.
+For feedback, add a form endpoint or email address in `site-config.js`. Never place secret keys in this static website. Publish a privacy notice before collecting names or email addresses.

@@ -55,13 +55,21 @@ def main():
     url = latest_ods_url()
     rows = parse_ods(get(url))
     target = ROOT / "data.js"
-    text = target.read_text(encoding="utf-8")
-    replacement = "monthly: " + json.dumps(rows, separators=(",", ":")) + ",\n  system2026:"
-    text, count = re.subn(r"monthly:\s*\[.*?\],\s*\n\s*system2026:", replacement, text, flags=re.S)
-    if count != 1:
+    if not rows:
+        raise RuntimeError("The official table contained no monthly visa data")
+    raw = target.read_bytes().decode("utf-8")
+    newline = "\r\n" if "\r\n" in raw else "\n"
+    text = raw.replace("\r\n", "\n")
+    existing = re.search(r"monthly:\s*(\[.*?\]),\s*\n\s*system2026:", text, flags=re.S)
+    if not existing:
         raise RuntimeError("Could not safely locate the monthly dataset in data.js")
+    if json.loads(existing[1]) == rows:
+        print("No changes to monthly visa data.")
+        return
+    replacement = json.dumps(rows, separators=(",", ":"))
+    text = text[:existing.start(1)] + replacement + text[existing.end(1):]
     text = re.sub(r'updated:\s*"[^"]+"', f'updated: "{date.today().isoformat()}"', text, count=1)
-    target.write_text(text, encoding="utf-8")
+    target.write_bytes(text.replace("\n", newline).encode("utf-8"))
     print(f"Updated {len(rows)} months from {url}")
 
 if __name__ == "__main__":

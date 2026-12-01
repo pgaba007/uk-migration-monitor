@@ -1,4 +1,16 @@
 const DATA=window.MIGRATION_DATA,svgNS='http://www.w3.org/2000/svg',tooltip=document.getElementById('tooltip');
+const visaMonth = DATA.monthly.at(-1);
+if (visaMonth) {
+  const [year, month] = visaMonth;
+  const monthDate = new Date(`${month} 1, ${year} UTC`);
+  const period = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(monthDate);
+  document.getElementById('latest-visa-month').textContent = period;
+  document.getElementById('visa-tracker-title').textContent = `Visa applications through ${period}`;
+}
+if (DATA.updated) {
+  const formatted = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(DATA.updated));
+  document.getElementById('visa-refresh-date').textContent = `Visa data refreshed ${formatted}`;
+}
 const fmt=n=>new Intl.NumberFormat('en-GB').format(Math.round(n));
 const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(n);
 function sEl(name,attrs={},text=''){const n=document.createElementNS(svgNS,name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(text)n.textContent=text;return n}
@@ -11,10 +23,16 @@ function drawLine(svg,rows,{color='#12664f',dark=false,valueSuffix='',labels,are
   const tickEvery=rows.length>18?3:1;rows.forEach((d,i)=>{if(i%tickEvery===0||i===rows.length-1)g.append(sEl('text',{x:x(i),y:H-17,'text-anchor':'middle',class:'axis-label'},labels?labels(d,i):d.label))});
   const points=rows.map((d,i)=>`${x(i)},${y(d.value)}`).join(' ');if(area){const path=`M ${x(0)} ${H-p.b} L ${points.replaceAll(' ',' L ')} L ${x(rows.length-1)} ${H-p.b} Z`;g.append(sEl('path',{d:path,fill:`url(#${svg.id}Grad)`,class:'data-area'}))}
   const line=sEl('polyline',{points,class:'data-line',stroke:color});g.append(line);
-  rows.forEach((d,i)=>{const c=sEl('circle',{cx:x(i),cy:y(d.value),r:rows.length>18?4:6,class:'data-dot',stroke:color,tabindex:'0','aria-label':`${d.label}: ${fmt(d.value)}${valueSuffix}`});const show=()=>tip(c,`<b>${d.label}</b><br>${fmt(d.value)}${valueSuffix}${d.note?'<br>'+d.note:''}`);c.addEventListener('mouseenter',show);c.addEventListener('focus',show);c.addEventListener('mouseleave',hideTip);c.addEventListener('blur',hideTip);g.append(c)});
+  rows.forEach((d,i)=>{const c=sEl('circle',{cx:x(i),cy:y(d.value),r:rows.length>18?4:6,class:'data-dot',stroke:color,tabindex:'0','aria-label':`${d.label}: ${fmt(d.value)}${valueSuffix}${d.populationShare ? ` (${d.populationShare} of UK population)` : ''}`});const show=()=>tip(c,`<b>${d.label}</b><br>${fmt(d.value)}${valueSuffix}${d.populationShare ? ` (${d.populationShare} of UK population)` : ''}${d.note?'<br>'+d.note:''}`);c.addEventListener('mouseenter',show);c.addEventListener('focus',show);c.addEventListener('mouseleave',hideTip);c.addEventListener('blur',hideTip);g.append(c)});
 }
 const annualNames={immigration:'Long-term immigration',emigration:'Long-term emigration',net:'Net migration'};
-function renderAnnual(key){const rows=DATA.migration[key].map(([date,value])=>({label:date.slice(0,4),value,note:date<'2021'?'IPS-based series':date==='2025-12'?'Provisional estimate':'Administrative-data series'})),colors={immigration:'#12664f',emigration:'#d87355',net:'#dfa83a'};drawLine(document.getElementById('annualChart'),rows,{color:colors[key],valueSuffix:',000 people'});document.getElementById('annualLabel').textContent=annualNames[key];document.getElementById('annualValue').textContent=fmt(rows.at(-1).value)+'k'}
+const ukPopulationMid2025 = 69_484_000;
+const populationShare = (thousands) => new Intl.NumberFormat('en-GB', {
+  style: 'percent',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+}).format(thousands * 1000 / ukPopulationMid2025);
+function renderAnnual(key){const rows=DATA.migration[key].map(([date,value])=>({label:date.slice(0,4),value,populationShare:date==='2025-12'?populationShare(value):'',note:date<'2021'?'IPS-based series':date==='2025-12'?'Provisional estimate':'Administrative-data series'})),colors={immigration:'#12664f',emigration:'#d87355',net:'#dfa83a'};drawLine(document.getElementById('annualChart'),rows,{color:colors[key],valueSuffix:',000 people'});document.getElementById('annualLabel').textContent=annualNames[key];document.getElementById('annualValue').textContent=fmt(rows.at(-1).value)+'k'+(rows.at(-1).populationShare?' ('+rows.at(-1).populationShare+')':'')}
 document.querySelectorAll('[data-series]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-series]').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderAnnual(b.dataset.series)}));renderAnnual('immigration');
 
 const colIndex=Object.fromEntries(DATA.monthlyColumns.map((x,i)=>[x,i])),visaNames={studyMain:'Sponsored study · main applicants',skilledMain:'Skilled Worker · main applicants',careMain:'Health & Care · main applicants',family:'Family · all applicants',seasonal:'Seasonal Worker · main applicants',youth:'Youth Mobility · main applicants'};
