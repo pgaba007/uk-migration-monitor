@@ -1,0 +1,71 @@
+{
+  "checkedAt": "2026-07-28T09:44:43.018404+00:00",
+  "healthy": true,
+  "checks": [
+    {
+      "name": "Monthly visa updater",
+      "ok": true,
+      "detail": "Updated 30 months from https://assets.publishing.service.gov.uk/media/6a4e01c2ed5ddb5c8626f4a4/monthly-entry-clearance-visa-applications-data-tables-jun-2026.ods"
+    },
+    {
+      "name": "ONS long-term migration",
+      "ok": true,
+      "detail": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/latest"
+    },
+    {
+      "name": "Home Office monthly migration releases",
+      "ok": true,
+      "detail": "https://www.gov.uk/government/collections/monthly-statistical-releases-on-migration"
+    },
+    {
+      "name": "Home Office immigration statistics",
+      "ok": true,
+      "detail": "https://www.gov.uk/government/collections/immigration-statistics-quarterly-release"
+    },
+    {
+      "name": "HMRC non-UK national statistics",
+      "ok": true,
+      "detail": "https://www.gov.uk/government/collections/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals"
+    },
+    {
+      "name": "DWP Universal Credit statistics",
+      "ok": true,
+      "detail": "https://www.gov.uk/government/collections/universal-credit-statistics"
+    },
+    {
+      "name": "HM Treasury public spending statistics",
+      "ok": true,
+      "detail": "https://www.gov.uk/government/collections/national-statistics-release"
+    },
+    {
+      "name": "Required file: index.html",
+      "ok": true,
+      "detail": "index.html"
+    },
+    {
+      "name": "Required file: styles.css",
+      "ok": true,
+      "detail": "styles.css"
+    },
+    {
+      "name": "Required file: app.js",
+      "ok": true,
+      "detail": "app.js"
+    },
+    {
+      "name": "Required file: data.js",
+      "ok": true,
+      "detail": "data.js"
+    },
+    {
+      "name": "Required file: fiscal.js",
+      "ok": true,
+      "detail": "fiscal.js"
+    },
+    {
+      "name": "Required file: nationality-data.js",
+      "ok": true,
+      "detail": "nationality-data.js"
+    }
+  ]
+}
